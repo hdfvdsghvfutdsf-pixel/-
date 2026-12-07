@@ -1,1 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тяжёлая перчатка — боксёрская карьера</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Arial Black', Arial, sans-serif;
+    background: radial-gradient(ellipse at center, #3a3a45 0%, #14141c 100%);
+    color: #e8e6df;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .screen { display: none; flex-direction: column; align-items: center; width: 100%; }
+  .screen.active { display: flex; }
+
+  /* ---------- Главное меню ---------- */
+  #title {
+    font-size: 56px;
+    letter-spacing: 4px;
+    color: #ffcc33;
+    text-shadow: 4px 4px 0 #7a1f1f, 0 0 25px rgba(255, 204, 51, .25);
+    margin-bottom: 6px;
+  }
+  #subtitle { font-size: 14px; letter-spacing: 6px; color: #9a97a0; margin-bottom: 48px; text-transform: uppercase; }
+
+  .menu-btn {
+    width: 320px;
+    padding: 16px;
+    margin: 9px;
+    font-family: inherit;
+    font-size: 20px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #e8e6df;
+    background: linear-gradient(180deg, #2b2b36, #1c1c26);
+    border: 2px solid #4a4a58;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .menu-btn:hover:not(:disabled) {
+    border-color: #ffcc33;
+    color: #ffcc33;
+    transform: scale(1.03);
+    box-shadow: 0 0 18px rgba(255, 204, 51, .2);
+  }
+  .menu-btn:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* ---------- Модальное окно настроек ---------- */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.65);
+    z-index: 10;
+    justify-content: center; align-items: center;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    width: 560px; max-width: 92vw;
+    background: #20202b;
+    border: 2px solid #4a4a58;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 18px 24px;
+    font-size: 22px; letter-spacing: 2px; text-transform: uppercase;
+    color: #ffcc33;
+    border-bottom: 2px solid #34344a;
+    background: #1a1a24;
+  }
+
+  .tabs { display: flex; background: #17171f; border-bottom: 2px solid #34344a; }
+  .tab {
+    flex: 1; padding: 13px;
+    font-family: inherit; font-size: 15px; letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #9a97a0; background: none; border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+  }
+  .tab:hover { color: #e8e6df; }
+  .tab.active { color: #ffcc33; border-bottom-color: #ffcc33; }
+
+  .tab-content { display: none; padding: 22px 26px; }
+  .tab-content.active { display: block; }
+
+  /* --- Вкладка «Управление» --- */
+  .bind-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px; margin-bottom: 8px;
+    background: #2a2a37; border-radius: 6px;
+  }
+  .bind-row .action-name { font-size: 16px; }
+  .bind-btn {
+    min-width: 120px; padding: 8px 14px;
+    font-family: monospace; font-size: 15px;
+    color: #ffcc33;
+    background: #17171f;
+    border: 1px solid #4a4a58; border-radius: 5px;
+    cursor: pointer;
+  }
+  .bind-btn.listening {
+    color: #17171f;
+    background: #ffcc33;
+    animation: pulse .8s infinite alternate;
+  }
+  @keyframes pulse { from { opacity: 1; } to { opacity: .6; } }
+
+  .reset-btn {
+    width: 100%; margin-top: 14px; padding: 12px;
+    font-family: inherit; font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+    color: #e8e6df; background: #2a2a37;
+    border: 1px solid #4a4a58; border-radius: 6px; cursor: pointer;
+  }
+  .reset-btn:hover { border-color: #ff7755; color: #ff7755; }
+
+  /* --- Вкладка «Звук» --- */
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 14px; margin-bottom: 8px;
+    background: #2a2a37; border-radius: 6px;
+  }
+  input[type=range] { width: 220px; accent-color: #ffcc33; }
+  .toggle { width: 52px; height: 28px; border-radius: 14px; background: #17171f; border: 1px solid #4a4a58; cursor: pointer; position: relative; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #6a6a78; transition: all .2s; }
+  .toggle.on::after { left: 27px; background: #ffcc33; }
+
+  /* ---------- Экран создания бойца ---------- */
+  #create-screen h2, #career-screen h2 {
+    font-size: 32px; color: #ffcc33; letter-spacing: 2px; margin-bottom: 30px;
+  }
+  #name-input {
+    width: 300px; padding: 14px; margin-bottom: 24px;
+    font-size: 20px; text-align: center;
+    color: #e8e6df; background: #2a2a37;
+    border: 2px solid #4a4a58; border-radius: 6px; outline: none;
+  }
+  #name-input:focus { border-color: #ffcc33; }
+  .hint { font-size: 13px; color: #9a97a0; margin-bottom: 30px; }
+
+  /* ---------- Экран карьеры ---------- */
+  .stats-panel {
+    display: grid; grid-template-columns: repeat(2, 240px); gap: 10px;
+    margin-bottom: 30px;
+  }
+  .stat-card {
+    padding: 14px 18px;
+    background: #2a2a37; border: 1px solid #4a4a58; border-radius: 6px;
+  }
+  .stat-card .label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #9a97a0; }
+  .stat-card .value { font-size: 24px; color: #ffcc33; }
+  .bar { height: 6px; margin-top: 8px; background: #17171f; border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; background: #ffcc33; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div class="screen active" id="menu-screen">
+  <h1 id="title">ТЯЖЁЛАЯ ПЕРЧАТКА</h1>
+  <div id="subtitle">с нуля до чемпиона</div>
+  <button class="menu-btn" id="btn-continue" disabled>Продолжить</button>
+  <button class="menu-btn" id="btn-new">Новая игра</button>
+  <button class="menu-btn" id="btn-settings">Настройки</button>
+</div>
+
+<!-- СОЗДАНИЕ ПЕРСОНАЖА -->
+<div class="screen" id="create-screen">
+  <h2>Новый боксёр</h2>
+  <input id="name-input" maxlength="20" placeholder="Имя бойца">
+  <div class="hint">Каждый чемпион когда-то выходил на первый спарринг.</div>
+  <button class="menu-btn" id="btn-create">Начать карьеру</button>
+  <button class="menu-btn" id="btn-back-menu">Назад</button>
+</div>
+
+<!-- ЭКРАН КАРЬЕРЫ (заготовка) -->
+<div class="screen" id="career-screen">
+  <h2 id="fighter-name"></h2>
+  <div class="stats-panel">
+    <div class="stat-card"><div class="label">Сила</div><div class="value" id="v-power"></div><div class="bar"><div id="b-power"></div></div></div>
+    <div class="stat-card"><div class="label">Скорость</div><div class="value" id="v-speed"></div><div class="bar"><div id="b-speed"></div></div></div>
+    <div class="stat-card"><div class="label">Выносливость</div><div class="value" id="v-stamina"></div><div class="bar"><div id="b-stamina"></div></div></div>
+    <div class="stat-card"><div class="label">Техника</div><div class="value" id="v-tech"></div><div class="bar"><div id="b-tech"></div></div></div>
+  </div>
+  <div class="stat-card" style="width:490px; margin-bottom:30px;">
+    <div class="label">Рекорд</div><div class="value" id="v-record">0 — 0</div>
+  </div>
+  <button class="menu-btn" id="btn-save-exit">Сохранить и выйти</button>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div class="modal-backdrop" id="settings-modal">
+  <div class="modal">
+    <div class="modal-header">Настройки</div>
+    <div class="tabs">
+      <button class="tab active" data-tab="controls">Управление</button>
+      <button class="tab" data-tab="sound">Звук</button>
+    </div>
+
+    <div class="tab-content active" id="tab-controls">
+      <div id="bind-list"></div>
+      <button class="reset-btn" id="btn-reset-binds">Сбросить к стандартным</button>
+    </div>
+
+    <div class="tab-content" id="tab-sound">
+      <div class="setting-row"><span>Звук</span><div class="toggle on" id="sound-toggle"></div></div>
+      <div class="setting-row"><span>Громкость</span><input type="range" id="sound-volume" min="0" max="100" value="70"></div>
+      <div class="setting-row"><span>Музыка</span><div class="toggle on" id="music-toggle"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ====================== Хранилище ====================== */
+const SAVE_KEY = 'boxing_save';
+const BIND_KEY = 'boxing_keybinds';
+const SETTINGS_KEY = 'boxing_settings';
+
+const DEFAULT_BINDS = {
+  'Удар левой (джеб)':  'KeyA',
+  'Удар правой (кросс)': 'KeyD',
+  'Блок':               'KeyS',
+  'Уклон влево':        'KeyQ',
+  'Уклон вправо':       'KeyE',
+  'Особый приём':       'Space'
+};
+
+function loadJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+function keyToLabel(code) {
+  if (code.startsWith('Key'))   return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  const map = { Space: 'Пробел', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+  return map[code] || code;
+}
+
+let binds = { ...DEFAULT_BINDS, ...loadJSON(BIND_KEY, {}) };
+let settings = { soundOn: true, volume: 70, musicOn: true, ...loadJSON(SETTINGS_KEY, {}) };
+
+/* ====================== Переключение экранов ====================== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ====================== Сохранения ====================== */
+function loadSave()    { return loadJSON(SAVE_KEY, null); }
+function hasSave()     { return loadSave() !== null; }
+
+function createNewGame(name) {
+  const save = {
+    name: name,
+    stats: { power: 15, speed: 15, stamina: 15, tech: 15 },
+    record: { wins: 0, losses: 0 },
+    money: 500,
+    created: Date.now()
+  };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  return save;
+}
+
+function renderCareer(save) {
+  document.getElementById('fighter-name').textContent = save.name;
+  for (const [key, label] of [['power','v-power'],['speed','v-speed'],['stamina','v-stamina'],['tech','v-tech']]) {
+    const v = save.stats[key];
+    document.getElementById(label).textContent = v;
+    document.getElementById('b-' + label.slice(2)).style.width = Math.min(v, 100) + '%';
+  }
+  document.getElementById('v-record').textContent = `${save.record.wins} — ${save.record.losses}`;
+}
+
+/* ====================== Кнопки меню ====================== */
+const btnContinue = document.getElementById('btn-continue');
+btnContinue.disabled = !hasSave();
+
+btnContinue.addEventListener('click', () => {
+  const save = loadSave();
+  renderCareer(save);
+  showScreen('career-screen');
+});
+
+document.getElementById('btn-new').addEventListener('click', () => {
+  document.getElementById('name-input').value = '';
+  showScreen('create-screen');
+});
+
+document.getElementById('btn-create').addEventListener('click', () => {
+  const name = document.getElementById('name-input').value.trim() || 'Безымянный боец';
+  const save = createNewGame(name);
+  btnContinue.disabled = false;
+  renderCareer(save);
+  showScreen('career-screen');
+});
+
+document.getElementById('btn-back-menu').addEventListener('click', () => showScreen('menu-screen'));
+
+document.getElementById('btn-save-exit').addEventListener('click', () => {
+  showScreen('menu-screen');
+});
+
+/* ====================== Настройки: вкладки ====================== */
+const modal = document.getElementById('settings-modal');
+
+document.getElementById('btn-settings').addEventListener('click', () => modal.classList.add('open'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && modal.classList.contains('open') && !listeningAction) modal.classList.remove('open');
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ====================== Управление: переназначение клавиш ====================== */
+const bindList = document.getElementById('bind-list');
+let listeningAction = null;
+
+function renderBinds() {
+  bindList.innerHTML = '';
+  for (const [action, code] of Object.entries(binds)) {
+    const row = document.createElement('div');
+    row.className = 'bind-row';
+    row.innerHTML = `<span class="action-name">${action}</span>`;
+    const btn = document.createElement('button');
+    btn.className = 'bind-btn';
+    btn.textContent = listeningAction === action ? 'Нажми клавишу…' : keyToLabel(code);
+    btn.addEventListener('click', () => {
+      listeningAction = action;
+      renderBinds();
+    });
+    row.appendChild(btn);
+    bindList.appendChild(row);
+  }
+}
+renderBinds();
+
+document.addEventListener('keydown', e => {
+  if (!listeningAction) return;
+  e.preventDefault();
+  if (e.code !== 'Escape') {
+    binds[listeningAction] = e.code;
+    localStorage.setItem(BIND_KEY, JSON.stringify(binds));
+  }
+  listeningAction = null;
+  renderBinds();
+});
+
+document.getElementById('btn-reset-binds').addEventListener('click', () => {
+  binds = { ...DEFAULT_BINDS };
+  localStorage.setItem(BIND_KEY, JSON.stringify(binds));
+  renderBinds();
+});
+
+/* ====================== Звук ====================== */
+const soundToggle = document.getElementById('sound-toggle');
+const musicToggle = document.getElementById('music-toggle');
+const volume = document.getElementById('sound-volume');
+
+function syncSettingsUI() {
+  soundToggle.classList.toggle('on', settings.soundOn);
+  musicToggle.classList.toggle('on', settings.musicOn);
+  volume.value = settings.volume;
+}
+syncSettingsUI();
+
+function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+soundToggle.addEventListener('click', () => { settings.soundOn = !settings.soundOn; syncSettingsUI(); saveSettings(); });
+musicToggle.addEventListener('click', () => { settings.musicOn = !settings.musicOn; syncSettingsUI(); saveSettings(); });
+volume.addEventListener('input', () => { settings.volume = +volume.value; saveSettings(); });
+</script>
+</body>
+</html>
 
