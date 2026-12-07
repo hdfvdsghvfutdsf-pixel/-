@@ -165,34 +165,77 @@
     if(name==='menu') refreshMenu();
   }
 
-  /* ============ ЧАСТЬ 1: ПИКСЕЛЬНЫЙ ФОН (canvas) ============ */
+  /* ============ ЧАСТЬ 1: ПИКСЕЛЬНЫЙ ФОН ============ */
   const PIX = 6;
-  const PAL_TYSON = { skin:'#865f46', skinS:'#664831', hair:'#2a2119', glove:'#d6403a', gloveH:'#ef6a5a', shorts:'#2b3242', eye:'#231c18', print:'#9fb3c8' };
-  const PAL_ALI   = { skin:'#b9916f', skinS:'#936f52', hair:'#3a2c1f', glove:'#d6403a', gloveH:'#ef6a5a', shorts:'#2b3242', eye:'#231c18', print:'#9fb3c8' };
+  const PAL_TYSON = { skin:'#8a6144', skinS:'#64462f', hair:'#2a2119', glove:'#d6403a', gloveH:'#ef6a5a', shorts:'#2b3242', eye:'#241b17', w:'#f3efe6', print:'#9fb3c8' };
+  const PAL_ALI   = { skin:'#bd9270', skinS:'#947053', hair:'#3a2c1f', glove:'#d6403a', gloveH:'#ef6a5a', shorts:'#2b3242', eye:'#241b17', w:'#f3efe6', print:'#9fb3c8' };
 
+  // '#' контур | 'S' кожа | 's' тень кожи | 'H' волосы | 'G' перчатка | 'g' блик | 'b' шорты | 'E' глаз/рот | 'w' капа | ' ' пусто
   const TYSON = [
- "                              ","              SS              ","            SSSSSSSS          ",
- "          SSSSSSSSSSSSS       ","         SSSSSSSSSSSSSSSS     ","        SSSSSSSSSSSSSSSSSS    ",
- "       ########SSSSSSSS###    ","      ##  SSSSSSSSSSSSS  ##   ","     ##  SSS S  S S SSS  ##   ",
- "    ##   S   S  S   S   ##    ","   ##         SSSS        ##   ","  ##     SSSS       SSSS  ##  ",
- " ##     S   S       S   S ##  ","##     S    SSSSSSSS    S ##  ","##     S                S ##  ",
- "##     S  SSSSSSSSSSS  S ##  "," ##    S  S          S ##    ","  ##   S  S  GGGG  S S ##     ",
- "   ##  S   S G  G S   ##      ","    ##    S  GGGG  S  ##      ","     ##   S S  S S   ##       ",
- "      ##  S GGGG S  ##        ","       ## S G  G S ##         ","        ## SGGGGS ##          ",
- "        ##  SSSSS ##          ","         ## S  S ##           ","          ##SSSS##            ",
- "           ##SS##             ","            ####              ","             ##               " ];
+ "                                    ",
+ "                 SS                 ",
+ "               SSSSSSS              ",
+ "             SSSSSSSSSSS            ",
+ "            SSSSSSSSSSSSSS          ",
+ "           SSSS E    E SSSS         ",
+ "           SSS  SSSSSS SSS          ",
+ "           SSSSSSSSSSSSSSS          ",
+ "            SSSSSSSSSSSSS           ",
+ "          SSSSSSSSSSSSSSSSSS        ",
+ "         SSSSSSSSSSSSSSSSSSSS       ",
+ "         SSSSSSSSSSSSSSSSSSSS       ",
+ "         SSSSSSS sSS SSSSSSSS       ",
+ "         SSSSSS   s    SSSSSS       ",
+ "         SSSSS   SSS   SSSSSS       ",
+ "          SSS    SSS    SSS         ",
+ "          SS             SS         ",
+ "          SS   b       b  SS        ",
+ "         S   b  GGGGGGG b   S       ",
+ "        S  b  GGGGGGGGGG b  S       ",
+ "        S  b  G   GG   G b  S       ",
+ "        S   b  GGGGGG  b   S        ",
+ "         b    GGGGGGGG    b         ",
+ "         b    GGGGGGGG    b         ",
+ "         bb              bb         ",
+ "         bb    SSSSSS    bb         ",
+ "          b   S      S   b          ",
+ "          b   S      S   b          ",
+ "           b   SSSSSS   b           ",
+ "            b          b            ",
+ "             bbb    bbb             ",
+ "               SSSSSSSS             " ];
 
   const ALI = [
- "                              ","        HHHHHHHHHHHHHH        ","      HHHHHHHHHHHHHHHHHH      ",
- "      HH   SSSSSSSS   HH      ","     HH   SSSSSSSSSSS  HH     ","    ##    SSS S  S SS  ##     ",
- "   ##     S   S  S  S  ##     ","  ##          SSSSSS   ##     "," ##    SSSS         SSSS##    ",
- "##    S   S         S   S##   ","##    S    SSSSSSSSS    S##   ","##    S                 S##   ",
- "##    S  SSSSSSSSSSSS   S##   "," ##   S  S     S     S  ##    ","  ##  S   S   S S   S  ##     ",
- "   ## S   S   S S   S ##      ","    ##    S   S S   S##       ","     ##   S SGGGGG S##        ",
- "      ##  S G    G S ##       ","       ## S SGGGG  S ##       ","        ##S S   S S##         ",
- "         ## S GG S ##         ","          ##SGGGG ##          ","           ##SGG ##           ",
- "            ##SSS##           ","             #####            ","              ###             ",
- "              ##              " ];
+ "                                    ",
+ "         HHHHHHHHHHHHHHHHHH         ",
+ "       HHHHHHHHHHHHHHHHHHHHHH       ",
+ "       HHHHH  SSSSSSSS  HHHHH       ",
+ "      HHHH   S E     E S   HHHH     ",
+ "      HHH    S   SSS    S   HHH     ",
+ "      HH     S    w     S    HH     ",
+ "       H     SSS SSS SSS     H      ",
+ "            SSSSSSSSSSSSSSSS        ",
+ "           SSSS E     E SSSS        ",
+ "          SSS   SSSSSS   SSS        ",
+ "          SSS   S    S   SSS        ",
+ "          SSS    SSSS    SSS        ",
+ "           SS   SSSSSS   SS         ",
+ "           SS           SS          ",
+ "           SS  b       b SS         ",
+ "          S   b GGGGGGGG b   S      ",
+ "         S  b  GGGG  GGGG b  S      ",
+ "         S  b  G   GG   G b  S      ",
+ "         S   b  GGGGGG  b   S       ",
+ "          b    GGGGGGGG    b        ",
+ "          b    GGGGGGGG    b        ",
+ "          bb              bb        ",
+ "          bb    SSSSSS    bb        ",
+ "           b   S      S   b         ",
+ "           b   S      S   b         ",
+ "            b   SSSSSS   b          ",
+ "             b          b           ",
+ "              bbb    bbb            ",
+ "                SSSSSSSS            " ];
 
   const FONT3 = {
     A:["111","1 1","111","1 1","1 1"], B:["11 ","1 1","11 ","1 1","11 "], C:["111","1  ","1  ","1  ","111"],
@@ -235,6 +278,7 @@
         else if(ch === 'b') col = (r%5===0) ? '#1e2330' : pal.shorts;
         else if(ch === 'B') col = '#1e2330';
         else if(ch === 'E') col = pal.eye;
+        else if(ch === 'w') col = pal.w;
         if(!col) continue;
         const sx = ox + (flip ? (row.length - 1 - c) : c) * PIX + ((ch==='G'||ch==='g') ? punchMx*PIX*1.6 : 0);
         px(sx, oy + lineY * PIX, col);
@@ -258,16 +302,16 @@
   function frame(t){
     if(state.bgPixel !== false){
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      ctx.fillStyle = 'rgba(16,20,28,0.62)';
+      ctx.fillStyle = 'rgba(16,20,28,0.55)';
       ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
       const w = window.innerWidth, h = window.innerHeight;
       const bob = Math.sin(t/2800) * 1.5;
       const punchT = (t - lastPunch) < 260 ? 1 - (t - lastPunch)/260 : 0;
       if(Math.random() < 0.0025) lastPunch = t;
-      drawSprite(TYSON, PAL_TYSON, w*0.10 - 150, h*0.58 + bob + 10, false, punchT);
-      pixelText('TYSON', w*0.10 - 96, h*0.58 + 226 + bob, PAL_TYSON.print, 1.1);
-      drawSprite(ALI, PAL_ALI, w*0.92 + 150, h*0.50 + bob - 26, true, punchT);
-      pixelText('ALI', w*0.92 + 86, h*0.50 + 200 + bob, PAL_ALI.print, 1.1);
+      drawSprite(TYSON, PAL_TYSON, w*0.10 - 150, h*0.60 + bob, false, punchT);
+      pixelText('TYSON', w*0.10 - 96, h*0.60 + 228 + bob, PAL_TYSON.print, 1.1);
+      drawSprite(ALI, PAL_ALI, w*0.92 + 150, h*0.52 + bob - 30, true, punchT);
+      pixelText('ALI', w*0.92 + 86, h*0.52 + 202 + bob, PAL_ALI.print, 1.1);
       ctx.fillStyle = 'rgba(245,166,35,0.14)';
       ctx.fillRect(0, h*0.86, w, 2);
     }
