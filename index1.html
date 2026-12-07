@@ -3,44 +3,329 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Гараж · Загрузка</title>
+<title>Путь на ринг — боксёрская карьера</title>
 <style>
   :root{
-    --left-bg:#1b1c20; --left-wall:#2a2d33; --left-floor:#23252a;
-    --right-bg:#ece7dc; --right-wall:#f4efe6; --right-floor:#d9cfc0;
+    --bg:#10141c; --panel:#1a2130; --line:#2a3550;
+    --accent:#e23b3b; --accent2:#f5a623; --text:#e8ecf4; --muted:#8b95b0;
   }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:#101114;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#e8e4da}
-  #stage{position:fixed;inset:0}
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{font-family:'Segoe UI', system-ui, -apple-system, sans-serif; background:#10141c; color:var(--text); overflow:hidden}
+  #bg{position:fixed; inset:0; z-index:0; pointer-events:none}
+  #app{position:relative; z-index:2; max-width:960px; margin:0 auto; height:100%; display:flex; flex-direction:column}
+  header{padding:18px 24px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px}
+  header h1{font-size:20px; letter-spacing:.5px}
+  header .sub{color:var(--muted); font-size:13px}
+  main{flex:1; overflow-y:auto; padding:28px 24px}
+  screen{display:none}
+  screen.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
 
-  /* ---- Гараж: одна сцена, разрезанная пополам ---- */
-  .garage{
-    position:absolute;inset:0;
-    display:grid;grid-template-columns:1fr 1fr;
-  }
-  .side{position:relative;overflow:hidden}
+  .menu{max-width:480px; margin:40px auto; display:flex; flex-direction:column; gap:14px}
+  .menu button{font-size:17px; padding:16px 20px; text-align:left; border-radius:12px; background:var(--panel);
+    color:var(--text); border:1px solid var(--line); cursor:pointer; transition:.15s; display:flex; justify-content:space-between; align-items:center}
+  .menu button:hover:not(:disabled){border-color:var(--accent); transform:translateX(4px)}
+  .menu button:disabled{color:#56607c; cursor:not-allowed; opacity:.55}
+  .menu .hint{color:var(--muted); font-size:13px; text-align:center; padding:6px 0}
+  .menu .badge{background:var(--accent); font-size:12px; padding:4px 10px; border-radius:20px}
 
-  /* потолок */
-  .ceiling{
-    position:absolute;top:0;left:0;right:0;height:19%;
-    background:linear-gradient(180deg,#141519 0%,#1d1f25 100%);
-  }
-  .side.right .ceiling{background:linear-gradient(180deg,#e8e0d2 0%,#f2ece0 100%)}
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px}
+  .tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap}
+  .tab{padding:9px 16px; border-radius:9px; background:#20293c; color:var(--muted); border:1px solid transparent; cursor:pointer; font-size:14px}
+  .tab.active{color:var(--text); border-color:var(--accent2); background:#263047}
 
-  /* стены */
-  .wall{
-    position:absolute;top:19%;left:0;right:0;bottom:30%;
-  }
-  .side.left  .wall{background:linear-gradient(90deg,var(--left-wall),#333740 55%)}
-  .side.right .wall{background:linear-gradient(90deg,#fbf6ec,var(--right-wall))}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .stat .label{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px}
+  .stat .value{font-size:26px; font-weight:700; margin-top:2px}
+  .bar{height:10px; background:#222b3c; border-radius:6px; margin-top:8px; overflow:hidden}
+  .bar > span{display:block; height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:6px}
 
-  /* пол — перспектива к центру экрана */
-  .floor{
-    position:absolute;left:0;right:0;bottom:0;height:30%;
-    background:
-      linear-gradient(180deg,rgba(0,0,0,.0) 0%,rgba(0,0,0,.35) 100%),
-      conic-gradient(from 180deg at 50% 100%, #16171b 0deg,#24262c 45deg,#16171b 90deg);
+  .btn{background:var(--accent); color:#fff; border:none; padding:11px 18px; border-radius:9px; font-size:14px; cursor:pointer; transition:.15s}
+  .btn.ghost{background:transparent; color:var(--text); border:1px solid var(--line)}
+  .btn.small{font-size:12px; padding:7px 12px}
+  .actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap}
+
+  table.kb{width:100%; border-collapse:collapse; margin-top:6px}
+  table.kb th{text-align:left; color:var(--muted); font-size:12px; padding:8px 10px; border-bottom:1px solid var(--line)}
+  table.kb td{padding:10px; border-bottom:1px solid #232c3f; font-size:14px; vertical-align:middle}
+  .key{display:inline-block; background:#222b3c; border:1px solid var(--line); border-radius:6px; padding:5px 12px;
+    font-family:monospace; font-size:13px; min-width:52px; text-align:center; cursor:pointer; user-select:none}
+  .key.waiting{outline:2px solid var(--accent2); color:var(--accent2)}
+  .muted{color:var(--muted)}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+    background:#202a3c; border:1px solid var(--line); padding:12px 20px; border-radius:10px; font-size:14px; transition:.25s; pointer-events:none; z-index:20}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .fight-log{font-size:13px; color:var(--muted); margin-top:10px; min-height:42px}
+  .row-lab{font-size:13px; color:var(--muted); margin-top:14px; display:flex; align-items:center; gap:8px}
+  input,select{background:#222b3c; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+  <header><h1>🥊 Путь на ринг</h1><span class="sub">карьера боксёра</span></header>
+  <main>
+
+    <screen id="scr-menu" class="active">
+      <div class="menu">
+        <button id="btn-continue"><span>Продолжить игру</span><span class="hint" style="margin:0"></span></button>
+        <button id="btn-new"><span>Начать новую карьеру</span><span class="badge">новая игра</span></button>
+        <button id="btn-settings" class="ghost" style="background:var(--panel)"><span>Настройки</span><span></span></button>
+        <div class="hint">Сохранение — автоматически в браузере (localStorage). Файл можно сохранить на диск и открыть снова.</div>
+      </div>
+    </screen>
+
+    <screen id="scr-game">
+      <div class="panel" style="margin-bottom:16px">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+          <div><div style="font-size:22px; font-weight:700" id="g-name">Имя</div><div class="muted" id="g-rank">Новичок • 0–0–0</div></div>
+          <div style="text-align:right">
+            <div class="stat" style="display:inline-block; margin-left:16px"><div class="label">Этаж клуба</div><div class="value" id="g-gym">1</div></div>
+            <div class="stat" style="display:inline-block; margin-left:16px"><div class="label">🏷 Деньги</div><div class="value" id="g-money">0 ₽</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="panel"><div class="stat"><div class="label">Сила</div><div class="value" id="g-str">5</div></div><div class="bar"><span id="bar-str" style="width:5%"></span></div></div>
+        <div class="panel"><div class="stat"><div class="label">Скорость</div><div class="value" id="g-spd">5</div></div><div class="bar"><span id="bar-spd" style="width:5%"></span></div></div>
+        <div class="panel"><div class="stat"><div class="label">Выносливость</div><div class="value" id="g-sta">5</div></div><div class="bar"><span id="bar-sta" style="width:5%"></span></div></div>
+        <div class="panel"><div class="stat"><div class="label">Энергия</div><div class="value" id="g-nrg">100%</div></div><div class="bar"><span id="bar-nrg" style="width:100%"></span></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn" data-action="punch">🥊 Удар по мешку</button>
+        <button class="btn" data-action="footwork">👟 Работа ног</button>
+        <button class="btn" data-action="road">🏃 Кросс 3 км</button>
+        <button class="btn ghost" data-action="rest">🛌 Отдых</button>
+        <button class="btn ghost" data-action="fight">⚔️ Спарринг</button>
+        <button class="btn ghost" data-action="menu">Меню</button>
+      </div>
+      <div class="fight-log" id="g-log">Тренер: «Начни с удара по мешку — пробел работает так же».</div>
+    </screen>
+
+    <screen id="scr-settings">
+      <div class="panel">
+        <div class="tabs"><button class="tab active" data-tab="ctrl">Управление</button><button class="tab" data-tab="game">Игра</button></div>
+        <div id="tab-ctrl">
+          <p class="muted" style="margin-bottom:12px">Кликни по клавише и нажми новую кнопку. Действия в игре доступны и мышью.</p>
+          <table class="kb">
+            <tr><th>Действие</th><th>Клавиша</th><th></th></tr>
+            <tr><td>Удар по мешку</td><td><span class="key" data-kb="punch">Space</span></td><td class="muted">тренировка силы</td></tr>
+            <tr><td>Работа ног</td><td><span class="key" data-kb="footwork">F</span></td><td class="muted">тренировка скорости</td></tr>
+            <tr><td>Кросс 3 км</td><td><span class="key" data-kb="road">R</span></td><td class="muted">тренировка выносливости</td></tr>
+            <tr><td>Отдых</td><td><span class="key" data-kb="rest">X</span></td><td class="muted">+энергия, статы не растут</td></tr>
+            <tr><td>Спарринг</td><td><span class="key" data-kb="fight">Enter</span></td><td class="muted">деньги и опыт за победу</td></tr>
+          </table>
+          <div class="actions" style="margin-top:18px"><button class="btn ghost small" id="btn-reset-keys">Сбросить по умолчанию</button></div>
+        </div>
+        <div id="tab-game" style="display:none">
+          <div class="grid" style="margin-top:6px">
+            <div><div class="stat"><div class="label">Имя персонажа</div><input id="inp-name" maxlength="20" style="width:100%; margin-top:8px"></div></div>
+            <div><div class="stat"><div class="label">Сложность спарринга</div>
+              <select id="inp-diff" style="width:100%; margin-top:8px">
+                <option value="easy">Лёгкая — соперник слабее</option><option value="normal" selected>Обычная — равный уровень</option><option value="hard">Тяжёлая — соперник сильнее</option>
+              </select></div></div>
+          </div>
+          <label class="row-lab"><input type="checkbox" id="inp-bg" checked> Пиксельные бойцы на фоне (Тайсон и Али)</label>
+          <div class="actions" style="margin-top:18px"><button class="btn ghost small" id="btn-delete-save">Удалить сохранение и начать заново</button></div>
+        </div>
+        <div class="actions" style="margin-top:22px; justify-content:space-between">
+          <button class="btn ghost" id="btn-settings-back">← Назад</button>
+          <button class="btn" id="btn-settings-save">Сохранить и выйти</button>
+        </div>
+      </div>
+    </screen>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  /* ============ ОБЩЕЕ СОСТОЯНИЕ (один раз на весь файл) ============ */
+  const DEFAULT_KEYS = { punch:'Space', footwork:'KeyF', road:'KeyR', rest:'KeyX', fight:'Enter' };
+  const DEFAULT_STATE = () => ({ name:'Боксёр', money:0, gym:1, str:5, spd:5, sta:5, nrg:100, lvl:1, exp:0, wins:0, losses:0, draws:0, diff:'normal', bgPixel:true });
+  const SAVE_ID = 'boxing-career-v1';
+  const loadSave = () => { try{ return JSON.parse(localStorage.getItem(SAVE_ID)); }catch(e){ return null; } };
+  const loadKeys = () => { try{ return JSON.parse(localStorage.getItem(SAVE_ID+'-keys')) || null; }catch(e){ return null; } };
+  const save = (s, k) => { localStorage.setItem(SAVE_ID, JSON.stringify(s)); localStorage.setItem(SAVE_ID+'-keys', JSON.stringify(k)); };
+
+  let state = loadSave() || DEFAULT_STATE();
+  let keys  = loadKeys()  || {...DEFAULT_KEYS};
+  let on = 'menu', waitAction = null;
+  const $ = id => document.getElementById(id);
+  const pretty = c => ({Space:'Пробел',Enter:'Enter',KeyF:'F',KeyR:'R',KeyX:'X',Escape:'Esc'})[c] || c.replace(/^Key/,'').replace(/^Digit/,'');
+
+  function show(name){
+    on = name;
+    document.querySelectorAll('screen').forEach(s => s.classList.toggle('active', s.id==='scr-'+name));
+    if(name==='game') renderGame();
+    if(name==='menu') refreshMenu();
   }
-  .side.right .floor{
-    background:
-      linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(120,110,95,.
+
+  /* ============ ЧАСТЬ 1: ПИКСЕЛЬНЫЙ ФОН (canvas) ============ */
+  const PIX = 6;
+  const PAL_TYSON = { skin:'#865f46', skinS:'#664831', hair:'#2a2119', glove:'#d6403a', gloveH:'#ef6a5a', shorts:'#2b3242', eye:'#231c18', print:'#9fb3c8' };
+  const PAL_ALI   = { skin:'#b9916f', skinS:'#936f52', hair:'#3a2c1f', glove:'#d6403a', gloveH:'#ef6a5a', shorts:'#2b3242', eye:'#231c18', print:'#9fb3c8' };
+
+  const TYSON = [
+ "                              ","              SS              ","            SSSSSSSS          ",
+ "          SSSSSSSSSSSSS       ","         SSSSSSSSSSSSSSSS     ","        SSSSSSSSSSSSSSSSSS    ",
+ "       ########SSSSSSSS###    ","      ##  SSSSSSSSSSSSS  ##   ","     ##  SSS S  S S SSS  ##   ",
+ "    ##   S   S  S   S   ##    ","   ##         SSSS        ##   ","  ##     SSSS       SSSS  ##  ",
+ " ##     S   S       S   S ##  ","##     S    SSSSSSSS    S ##  ","##     S                S ##  ",
+ "##     S  SSSSSSSSSSS  S ##  "," ##    S  S          S ##    ","  ##   S  S  GGGG  S S ##     ",
+ "   ##  S   S G  G S   ##      ","    ##    S  GGGG  S  ##      ","     ##   S S  S S   ##       ",
+ "      ##  S GGGG S  ##        ","       ## S G  G S ##         ","        ## SGGGGS ##          ",
+ "        ##  SSSSS ##          ","         ## S  S ##           ","          ##SSSS##            ",
+ "           ##SS##             ","            ####              ","             ##               " ];
+
+  const ALI = [
+ "                              ","        HHHHHHHHHHHHHH        ","      HHHHHHHHHHHHHHHHHH      ",
+ "      HH   SSSSSSSS   HH      ","     HH   SSSSSSSSSSS  HH     ","    ##    SSS S  S SS  ##     ",
+ "   ##     S   S  S  S  ##     ","  ##          SSSSSS   ##     "," ##    SSSS         SSSS##    ",
+ "##    S   S         S   S##   ","##    S    SSSSSSSSS    S##   ","##    S                 S##   ",
+ "##    S  SSSSSSSSSSSS   S##   "," ##   S  S     S     S  ##    ","  ##  S   S   S S   S  ##     ",
+ "   ## S   S   S S   S ##      ","    ##    S   S S   S##       ","     ##   S SGGGGG S##        ",
+ "      ##  S G    G S ##       ","       ## S SGGGG  S ##       ","        ##S S   S S##         ",
+ "         ## S GG S ##         ","          ##SGGGG ##          ","           ##SGG ##           ",
+ "            ##SSS##           ","             #####            ","              ###             ",
+ "              ##              " ];
+
+  const FONT3 = {
+    A:["111","1 1","111","1 1","1 1"], B:["11 ","1 1","11 ","1 1","11 "], C:["111","1  ","1  ","1  ","111"],
+    D:["11 ","1 1","1 1","1 1","11 "], E:["111","1  ","11 ","1  ","111"], F:["111","1  ","11 ","1  ","1  "],
+    G:["111","1  ","1 1","1 1","111"], H:["1 1","1 1","111","1 1","1 1"], I:["111"," 1 "," 1 "," 1 ","111"],
+    J:[" 11","  1","  1","1 1","11 "], K:["1 1","1 1","11 ","1 1","1 1"], L:["1  ","1  ","1  ","1  ","111"],
+    M:["1  1","1111","1 11","1  1","1  1"], N:["1 1","111","1 1","1 1","1 1"], O:["111","1 1","1 1","1 1","111"],
+    P:["111","1 1","111","1  ","1  "], Q:["111","1 1","1 1","11 "," 1 "], R:["111","1 1","11 ","1 1","1 1"],
+    S:["111","1  ","11 "," 1 ","111"], T:["111"," 1 "," 1 "," 1 "," 1 "], U:["1 1","1 1","1 1","1 1","111"],
+    V:["1  1","1  1","1  1"," 11 "," 1  "], W:["1   1","1   1","1 1 1"," 111 ","1   1"],
+    X:["1  1"," 11 ","  1 "," 11 ","1  1"], Y:["1  1"," 11 ","  1 ","  1 ","  1 "], Z:["111"," 11 "," 1 ","11 ","111"],
+    ' ':[".",".",".",".","."], '1':["111"," 1 "," 1 "," 1 ","111"], '2':["11 "," 1 "," 1 ","1 ","111"]
+  };
+
+  const cv = $('bg'), ctx = cv.getContext('2d');
+  function fitCanvas(){
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(window.innerWidth * dpr); cv.height = Math.round(window.innerHeight * dpr);
+    cv.style.width = window.innerWidth + 'px'; cv.style.height = window.innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', fitCanvas);
+  fitCanvas();
+
+  const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(PIX), Math.ceil(PIX)); };
+
+  function drawSprite(rows, pal, ox, oy, flip, punchT){
+    let lineY = 0, punchMx = punchT > 0 ? 1 - punchT*0.25 : 0;
+    for(let r = 0; r < rows.length; r++){
+      const row = rows[r];
+      for(let c = 0; c < row.length; c++){
+        const ch = row[c]; if(ch === ' ') continue;
+        let col = null;
+        if(ch === '#') col = '#1b1f28';
+        else if(ch === 'S') col = (r%7===2||r%7===3) ? pal.skinS : pal.skin;
+        else if(ch === 's') col = pal.skinS;
+        else if(ch === 'H') col = pal.hair;
+        else if(ch === 'G') col = (c%5===1) ? pal.gloveH : pal.glove;
+        else if(ch === 'g') col = pal.gloveH;
+        else if(ch === 'b') col = (r%5===0) ? '#1e2330' : pal.shorts;
+        else if(ch === 'B') col = '#1e2330';
+        else if(ch === 'E') col = pal.eye;
+        if(!col) continue;
+        const sx = ox + (flip ? (row.length - 1 - c) : c) * PIX + ((ch==='G'||ch==='g') ? punchMx*PIX*1.6 : 0);
+        px(sx, oy + lineY * PIX, col);
+      }
+      lineY++;
+    }
+  }
+
+  function pixelText(str, ox, oy, col, scale){
+    ctx.save(); ctx.translate(ox, oy); ctx.scale(scale, scale);
+    let x = 0;
+    for(const ch of str){
+      const glyph = FONT3[ch] || FONT3[' '];
+      for(let r=0;r<glyph.length;r++) for(let c=0;c<glyph[r].length;c++) if(glyph[r][c]==='1') px(x + c*PIX, r*PIX, col);
+      x += 4*PIX;
+    }
+    ctx.restore();
+  }
+
+  let lastPunch = 0;
+  function frame(t){
+    if(state.bgPixel !== false){
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.fillStyle = 'rgba(16,20,28,0.62)';
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      const w = window.innerWidth, h = window.innerHeight;
+      const bob = Math.sin(t/2800) * 1.5;
+      const punchT = (t - lastPunch) < 260 ? 1 - (t - lastPunch)/260 : 0;
+      if(Math.random() < 0.0025) lastPunch = t;
+      drawSprite(TYSON, PAL_TYSON, w*0.10 - 150, h*0.58 + bob + 10, false, punchT);
+      pixelText('TYSON', w*0.10 - 96, h*0.58 + 226 + bob, PAL_TYSON.print, 1.1);
+      drawSprite(ALI, PAL_ALI, w*0.92 + 150, h*0.50 + bob - 26, true, punchT);
+      pixelText('ALI', w*0.92 + 86, h*0.50 + 200 + bob, PAL_ALI.print, 1.1);
+      ctx.fillStyle = 'rgba(245,166,35,0.14)';
+      ctx.fillRect(0, h*0.86, w, 2);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ============ ЧАСТЬ 2: МЕНЮ, ИГРА, НАСТРОЙКИ ============ */
+  function refreshMenu(){
+    const s = loadSave();
+    const btn = $('btn-continue');
+    if(s){ btn.disabled = false; btn.querySelector('.hint').textContent = s.name + ' • ур. ' + s.lvl; }
+    else { btn.disabled = true; btn.querySelector('.hint').textContent = 'нет сохранения'; }
+  }
+  $('btn-continue').onclick = () => { state = loadSave() || DEFAULT_STATE(); keys = loadKeys() || {...DEFAULT_KEYS}; show('game'); };
+  $('btn-new').onclick = () => {
+    state = DEFAULT_STATE();
+    const n = $('inp-name') && $('inp-name').value.trim();
+    if(n) state.name = n;
+    keys = {...DEFAULT_KEYS};
+    save(state, keys);
+    show('game');
+  };
+  $('btn-settings').onclick = () => { openSettings(); show('settings'); };
+
+  function openSettings(){
+    $('inp-name').value = state.name;
+    $('inp-diff').value = state.diff || 'normal';
+    $('inp-bg').checked = state.bgPixel !== false;
+    renderKeys();
+  }
+  function renderKeys(){
+    document.querySelectorAll('.key[data-kb]').forEach(el => { el.textContent = pretty(keys[el.dataset.kb]); el.classList.remove('waiting'); });
+  }
+  document.querySelectorAll('.key[data-kb]').forEach(el => {
+    el.onclick = () => {
+      waitAction = el.dataset.kb;
+      document.querySelectorAll('.key').forEach(k => k.classList.remove('waiting'));
+      el.classList.add('waiting');
+      toast('Нажми новую клавишу… (Esc — отмена)');
+    };
+  });
+  $('btn-reset-keys').onclick = () => { keys = {...DEFAULT_KEYS}; save(state, keys); renderKeys(); toast('Клавиши сброшены'); };
+  $('btn-settings-save').onclick = () => {
+    const name = $('inp-name').value.trim();
+    if(name) state.name = name;
+    state.diff = $('inp-diff').value;
+    state.bgPixel = $('inp-bg').checked;
+    save(state, keys);
+    show('menu');
+  };
+  $('btn-settings-back').onclick = () => { save(state, keys); show('menu'); };
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x===t));
+    document.querySelectorAll('#tab-ctrl,#tab-game').forEach(x => x.style.display='none');
+    $('tab-'+t.dataset.tab).style.display='';
+  });
+  $('btn-delete-save').onclick = () => {
+    localStorage.removeItem(SAVE_ID); localStorage.removeItem(SAVE_ID+'-keys');
+    state = DEFAULT_STATE(); keys = {...DEFAULT_KEYS};
+    refreshMenu();
