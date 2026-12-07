@@ -329,3 +329,96 @@
     localStorage.removeItem(SAVE_ID); localStorage.removeItem(SAVE_ID+'-keys');
     state = DEFAULT_STATE(); keys = {...DEFAULT_KEYS};
     refreshMenu();
+    if($('inp-bg')) $('inp-bg').checked = true;
+    toast('Сохранение удалено');
+  };
+
+  function rankName(){
+    if(state.lvl < 3) return 'Новичок';
+    if(state.lvl < 6) return 'Любитель';
+    if(state.lvl < 10) return 'Кандидат в мастера';
+    return 'Мастер ринга';
+  }
+  const fmtMoney = n => n.toLocaleString('ru-RU') + ' ₽';
+
+  function renderGame(){
+    $('g-name').textContent = state.name;
+    $('g-rank').textContent = rankName() + ' • ' + state.wins + '–' + state.losses + '–' + state.draws;
+    $('g-gym').textContent = state.gym;
+    $('g-money').textContent = fmtMoney(state.money);
+    ['str','spd','sta'].forEach(s => { $('g-'+s).textContent = state[s]; $('bar-'+s).style.width = Math.min(100, state[s]) + '%'; });
+    $('g-nrg').textContent = Math.round(state.nrg) + '%';
+    $('bar-nrg').style.width = Math.max(0, state.nrg) + '%';
+  }
+
+  function train(stat, cost, gain, msg){
+    if(state.nrg < cost){ log('Недостаточно энергии — отдохни (клавиша «Отдых»).'); return; }
+    state.nrg = Math.max(0, state.nrg - cost);
+    state[stat] += gain;
+    state.exp += 1;
+    const need = state.lvl * 12;
+    if(state.exp >= need){ state.exp = 0; state.lvl++; state.nrg = 100; toast('🏆 Уровень ' + state.lvl + '! Энергия восстановлена.'); }
+    save(state, keys);
+    renderGame();
+    log(msg);
+  }
+  function rest(){ state.nrg = Math.min(100, state.nrg + 35); save(state, keys); renderGame(); log('Отдохнул: энергия +35.'); }
+  function fight(){
+    const diffMul = {easy:.8, normal:1, hard:1.25}[state.diff||'normal'];
+    const myPower = state.str*0.6 + state.spd*0.3 + state.sta*0.1;
+    const oppLvl = Math.max(1, state.lvl + (state.diff==='easy'?-1: state.diff==='hard'?1:0));
+    const oppPower = (oppLvl*2 + 4) * diffMul;
+    if(state.nrg < 40){ log('На спарринг нужно минимум 40% энергии.'); return; }
+    state.nrg -= 40;
+    let result;
+    if(myPower > oppPower * 1.1){ result='win'; state.wins++; state.money += 250 * state.gym; state.exp += 3; }
+    else if(myPower < oppPower * 0.9){ result='loss'; state.losses++; state.exp += 1; }
+    else { result='draw'; state.draws++; state.money += 80; state.exp += 2; }
+    if(result==='win' && state.wins % 5 === 0){ state.gym++; state.money += 500; toast('Новый этаж клуба открыт!'); }
+    const need = state.lvl * 12;
+    if(state.exp >= need){ state.exp = 0; state.lvl++; state.nrg = 100; toast('🏆 Уровень ' + state.lvl + '!'); }
+    save(state, keys); renderGame();
+    log(result==='win' ? 'Победа в спарринге! +250 ₽ × этаж клуба.'
+      : result==='loss' ? 'Поражение. Тренер: «Больше работы на мешке».'
+      : 'Ничья. +80 ₽ и опыт.');
+  }
+
+  const ACTIONS = {
+    punch: () => train('str', 12, 1, 'Удар по мешку: сила +1, энергия −12.'),
+    footwork: () => train('spd', 10, 1, 'Работа ног: скорость +1, энергия −10.'),
+    road: () => train('sta', 15, 1, 'Кросс 3 км: выносливость +1, энергия −15.'),
+    rest: rest, fight: fight,
+    menu: () => { save(state, keys); show('menu'); }
+  };
+
+  document.querySelectorAll('[data-action]').forEach(b => b.onclick = () => ACTIONS[b.dataset.action] && ACTIONS[b.dataset.action]());
+
+  document.addEventListener('keydown', e => {
+    if(waitAction){
+      if(e.code==='Escape'){ waitAction=null; renderKeys(); toast('Отмена'); return; }
+      if(Object.values(keys).includes(e.code)){ toast('Эта клавиша уже занята — выбери другую.'); return; }
+      keys[waitAction] = e.code;
+      save(state, keys);
+      renderKeys();
+      toast('Клавиша назначена: ' + pretty(e.code));
+      waitAction = null;
+      return;
+    }
+    if(on !== 'game') return;
+    for(const action in keys){
+      if(e.code === keys[action]){ e.preventDefault(); ACTIONS[action] && ACTIONS[action](); return; }
+    }
+  });
+
+  function log(msg){ $('g-log').textContent = msg; }
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  refreshMenu();
+})();
+</script>
+</body>
+</html>
