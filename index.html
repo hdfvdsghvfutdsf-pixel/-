@@ -2,345 +2,102 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Тяжёлая перчатка — боксёрская карьера</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Путь на ринг — боксёрская карьера</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    font-family: 'Arial Black', Arial, sans-serif;
-    background: linear-gradient(135deg, #0d1524, #1a2a3a);
-    color: #e8e6df; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden;
+  :root{
+    --bg:#10141c; --panel:#1a2130; --line:#2a3550;
+    --accent:#e23b3b; --accent2:#f5a623; --text:#e8ecf4; --muted:#8b95b0;
   }
-
-  .screen {
-    display: none; flex-direction: column; align-items: center; width: 92%; max-width: 640px;
-    background: #17171f; border: 2px solid #3a4a5a; border-radius: 10px; padding: 32px;
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%, #232b40 0%, var(--bg) 55%);
+    color:var(--text); overflow:hidden;
   }
-  .screen.active { display: flex; }
+  #app{max-width:960px; margin:0 auto; height:100%; display:flex; flex-direction:column}
+  header{padding:18px 24px; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:14px}
+  header h1{font-size:20px; letter-spacing:.5px}
+  header .sub{color:var(--muted); font-size:13px}
+  main{flex:1; overflow-y:auto; padding:28px 24px}
+  screen{display:none}
+  screen.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
 
-  #title { font-size: 52px; letter-spacing: 3px; color: #ffcc33; text-shadow: 2px 2px 0 #7a1f1f; margin-bottom: 6px; }
-  #subtitle { font-size: 13px; letter-spacing: 5px; color: #9a97a0; text-transform: uppercase; margin-bottom: 44px; }
-
-  /* ---------- Кнопки меню с выглядывающими бойцами ---------- */
-  .menu-buttons { display: flex; flex-direction: column; align-items: center; }
-
-  .btn-wrap { position: relative; width: 320px; margin: 14px 0; }
-
-  .menu-btn {
-    position: relative; z-index: 1;          /* кнопка ПОВЕРХ бойцов */
-    width: 100%; padding: 14px;
-    font-family: inherit; font-size: 19px; letter-spacing: 2px; text-transform: uppercase;
-    color: #e8e6df; background: linear-gradient(180deg, #2b2b36, #1c1c26);
-    border: 2px solid #4a4a58; border-radius: 6px; cursor: pointer; transition: .15s;
+  .menu{max-width:480px; margin:40px auto; display:flex; flex-direction:column; gap:14px}
+  .menu button{
+    font-size:17px; padding:16px 20px; text-align:left; border-radius:12px;
+    background:var(--panel); color:var(--text); border:1px solid var(--line);
+    cursor:pointer; transition:.15s; display:flex; justify-content:space-between; align-items:center;
   }
-  .menu-btn:hover:not(:disabled) {
-    border-color: #ffcc33; color: #ffcc33; transform: scale(1.02);
-    box-shadow: 0 0 16px rgba(255,204,51,.2);
+  .menu button:hover:not(:disabled){border-color:var(--accent); transform:translateX(4px)}
+  .menu button:disabled{color:#56607c; cursor:not-allowed; opacity:.55}
+  .menu .hint{color:var(--muted); font-size:13px; text-align:center; padding:6px 0}
+  .menu .badge{background:var(--accent); font-size:12px; padding:4px 10px; border-radius:20px}
+
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px}
+  .tabs{display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap}
+  .tab{padding:9px 16px; border-radius:9px; background:#20293c; color:var(--muted);
+       border:1px solid transparent; cursor:pointer; font-size:14px}
+  .tab.active{color:var(--text); border-color:var(--accent2); background:#263047}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .stat .label{color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px}
+  .stat .value{font-size:26px; font-weight:700; margin-top:2px}
+  .bar{height:10px; background:#222b3c; border-radius:6px; margin-top:8px; overflow:hidden}
+  .bar > span{display:block; height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:6px}
+
+  .btn{background:var(--accent); color:#fff; border:none; padding:11px 18px;
+       border-radius:9px; font-size:14px; cursor:pointer; transition:.15s}
+  .btn.ghost{background:transparent; color:var(--text); border:1px solid var(--line)}
+  .btn.small{font-size:12px; padding:7px 12px}
+  .actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap}
+
+  table.kb{width:100%; border-collapse:collapse; margin-top:6px}
+  table.kb th{text-align:left; color:var(--muted); font-size:12px; padding:8px 10px; border-bottom:1px solid var(--line)}
+  table.kb td{padding:10px; border-bottom:1px solid #232c3f; font-size:14px; vertical-align:middle}
+  .key{
+    display:inline-block; background:#222b3c; border:1px solid var(--line); border-radius:6px;
+    padding:5px 12px; font-family:monospace; font-size:13px; min-width:52px; text-align:center;
+    cursor:pointer; user-select:none;
   }
-  .menu-btn:disabled { opacity: .35; cursor: not-allowed; }
-
-  .peek {
-    position: absolute; bottom: -24px;
-    width: 92px; height: 126px;
-    z-index: 0;                              /* боец ЗА кнопкой */
-    pointer-events: none;
-    transition: transform .25s ease;
-  }
-  .peek svg { width: 100%; height: 100%; shape-rendering: crispEdges; animation: bob 2.4s ease-in-out infinite; }
-  .peek.left  { left: -66px; }
-  .peek.right { right: -66px; }
-  .peek.right svg { transform: scaleX(-1); animation-delay: .8s; }
-  .peek.center-delay svg { animation-delay: 1.4s; }
-
-  /* при наведении на кнопку боец высовывается чуть сильнее */
-  .btn-wrap:hover .peek.left  { transform: translateX(14px); }
-  .btn-wrap:hover .peek.right { transform: translateX(-14px); }
-
-  @keyframes bob {
-    0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-5px); }
-  }
-
-  @media (max-width: 700px) { .peek { display: none; } }
-
-  /* ---------- Модалка настроек ---------- */
-  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 10; justify-content: center; align-items: center; }
-  .modal-backdrop.open { display: flex; }
-  .modal { width: 520px; max-width: 90vw; background: #20202b; border: 2px solid #4a4a58; border-radius: 10px; overflow: hidden; }
-  .modal-header { padding: 16px 22px; font-size: 21px; letter-spacing: 2px; text-transform: uppercase; color: #ffcc33; border-bottom: 2px solid #34344a; background: #1a1a24; }
-
-  .tabs { display: flex; background: #17171f; border-bottom: 2px solid #34344a; }
-  .tab { flex: 1; padding: 12px; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #9a97a0; background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; }
-  .tab.active { color: #ffcc33; border-bottom-color: #ffcc33; }
-
-  .tab-content { display: none; padding: 20px 22px; }
-  .tab-content.active { display: block; }
-
-  .bind-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; margin-bottom: 8px; background: #2a2a37; border-radius: 6px; }
-  .bind-btn { min-width: 110px; padding: 8px 12px; font-family: monospace; font-size: 14px; color: #ffcc33; background: #17171f; border: 1px solid #4a4a58; border-radius: 5px; cursor: pointer; }
-  .bind-btn.listening { color: #17171f; background: #ffcc33; animation: pulse .8s infinite alternate; }
-  @keyframes pulse { from { opacity: 1; } to { opacity: .6; } }
-  .reset-btn { width: 100%; margin-top: 12px; padding: 11px; font-size: 14px; text-transform: uppercase; color: #e8e6df; background: #2a2a37; border: 1px solid #4a4a58; border-radius: 6px; cursor: pointer; }
-  .reset-btn:hover { border-color: #ff7755; color: #ff7755; }
-
-  .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; margin-bottom: 8px; background: #2a2a37; border-radius: 6px; }
-  input[type=range] { width: 200px; accent-color: #ffcc33; }
-  .toggle { width: 50px; height: 26px; border-radius: 13px; background: #17171f; border: 1px solid #4a4a58; cursor: pointer; position: relative; }
-  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #6a6a78; transition: .2s; }
-  .toggle.on::after { left: 27px; background: #ffcc33; }
-
-  #name-input { width: 300px; padding: 12px; margin-bottom: 20px; font-size: 19px; text-align: center; color: #e8e6df; background: #2a2a37; border: 2px solid #4a4a58; border-radius: 6px; outline: none; }
-  #name-input:focus { border-color: #ffcc33; }
-  .hint { font-size: 12px; color: #9a97a0; margin-bottom: 24px; }
-
-  .stats-panel { display: grid; grid-template-columns: repeat(2, 220px); gap: 10px; margin-bottom: 24px; }
-  .stat-card { padding: 12px 16px; background: #2a2a37; border: 1px solid #4a4a58; border-radius: 6px; text-align: center; }
-  .stat-card .label { font-size: 11px; text-transform: uppercase; color: #9a97a0; }
-  .stat-card .value { font-size: 22px; color: #ffcc33; }
-  .bar { height: 5px; margin-top: 6px; background: #17171f; border-radius: 3px; overflow: hidden; }
-  .bar > div { height: 100%; background: #ffcc33; border-radius: 3px; width: 50%; }
+  .key.waiting{outline:2px solid var(--accent2); color:var(--accent2)}
+  .muted{color:var(--muted)}
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+         opacity:0; background:#202a3c; border:1px solid var(--line); padding:12px 20px;
+         border-radius:10px; font-size:14px; transition:.25s; pointer-events:none; z-index:10}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .fight-log{font-size:13px; color:var(--muted); margin-top:10px; min-height:42px}
 </style>
 </head>
 <body>
+<div id="app">
+  <header>
+    <h1>🥊 Путь на ринг</h1>
+    <span class="sub">карьера боксёра</span>
+  </header>
+  <main>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
-<div class="screen active" id="menu-screen">
-  <h1 id="title">ТЯЖЁЛАЯ ПЕРЧАТКА</h1>
-  <div id="subtitle">с нуля до чемпиона</div>
+    <!-- ============ ГЛАВНОЕ МЕНЮ ============ -->
+    <screen id="scr-menu" class="active">
+      <div class="menu">
+        <button id="btn-continue"><span>Продолжить игру</span><span class="hint" style="margin:0"></span></button>
+        <button id="btn-new"><span>Начать новую карьеру</span><span class="badge">новая игра</span></button>
+        <button id="btn-settings" class="ghost" style="background:var(--panel)"><span>Настройки</span><span></span></button>
+        <div class="hint">Сохранение — автоматически в браузере (localStorage). Файл можно сохранить на диск и открыть снова.</div>
+      </div>
+    </screen>
 
-  <div class="menu-buttons">
-    <div class="btn-wrap" id="wrap-continue">
-      <button class="menu-btn" id="btn-continue" disabled>Продолжить</button>
-    </div>
-    <div class="btn-wrap" id="wrap-new">
-      <button class="menu-btn" id="btn-new">Новая игра</button>
-    </div>
-    <div class="btn-wrap" id="wrap-settings">
-      <button class="menu-btn" id="btn-settings">Настройки</button>
-    </div>
-  </div>
-</div>
-
-<!-- СОЗДАНИЕ -->
-<div class="screen" id="create-screen">
-  <h2>Новый боксёр</h2>
-  <input id="name-input" maxlength="20" placeholder="Имя бойца">
-  <div class="hint">Каждый чемпион когда-то начинал с первого спарринга.</div>
-  <button class="menu-btn" id="btn-create">Начать карьеру</button>
-  <button class="menu-btn" id="btn-back-menu">Назад</button>
-</div>
-
-<!-- КАРЬЕРА -->
-<div class="screen" id="career-screen">
-  <h2 id="fighter-name"></h2>
-  <div class="stats-panel">
-    <div class="stat-card"><div class="label">Сила</div><div class="value" id="v-power">15</div><div class="bar"><div id="b-power"></div></div></div>
-    <div class="stat-card"><div class="label">Скорость</div><div class="value" id="v-speed">15</div><div class="bar"><div id="b-speed"></div></div></div>
-    <div class="stat-card"><div class="label">Выносливость</div><div class="value" id="v-stamina">15</div><div class="bar"><div id="b-stamina"></div></div></div>
-    <div class="stat-card"><div class="label">Техника</div><div class="value" id="v-tech">15</div><div class="bar"><div id="b-tech"></div></div></div>
-  </div>
-  <div class="stat-card" style="width:100%; max-width:440px; text-align:center; margin-bottom:24px;">
-    <div class="label">Рекорд</div><div class="value" id="v-record">0 — 0</div>
-  </div>
-  <button class="menu-btn" id="btn-save-exit">Сохранить и выйти</button>
-</div>
-
-<!-- НАСТРОЙКИ -->
-<div class="modal-backdrop" id="settings-modal">
-  <div class="modal">
-    <div class="modal-header">Настройки</div>
-    <div class="tabs">
-      <button class="tab active" data-tab="controls">Управление</button>
-      <button class="tab" data-tab="sound">Звук</button>
-    </div>
-    <div class="tab-content active" id="tab-controls">
-      <div id="bind-list"></div>
-      <button class="reset-btn" id="btn-reset-binds">Сбросить к стандартным</button>
-    </div>
-    <div class="tab-content" id="tab-sound">
-      <div class="setting-row"><span>Звук</span><div class="toggle on" id="sound-toggle"></div></div>
-      <div class="setting-row"><span>Громкость</span><input type="range" id="sound-volume" min="0" max="100" value="70"></div>
-      <div class="setting-row"><span>Музыка</span><div class="toggle on" id="music-toggle"></div></div>
-    </div>
-  </div>
-</div>
-
-<script>
-'use strict';
-
-const SAVE_KEY = 'boxing_save';
-const BIND_KEY = 'boxing_keybinds';
-const SETTINGS_KEY = 'boxing_settings';
-
-const DEFAULT_BINDS = {
-  'Удар левой (джеб)':   'KeyA',
-  'Удар правой (кросс)': 'KeyD',
-  'Блок':                'KeyS',
-  'Уклон влево':         'KeyQ',
-  'Уклон вправо':        'KeyE',
-  'Особый приём':        'Space'
-};
-
-function loadJSON(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
-function keyToLabel(code) {
-  if (code.startsWith('Key')) return code.slice(3);
-  const map = { Space: 'Пробел', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
-  return map[code] || code;
-}
-
-let binds = { ...DEFAULT_BINDS, ...loadJSON(BIND_KEY, {}) };
-let settings = { soundOn: true, volume: 70, musicOn: true, ...loadJSON(SETTINGS_KEY, {}) };
-
-/* ====================== Пиксельные бойцы (голый торс, красные перчатки) ====================== */
-function boxerSVG({ skin, dark, hair, trunks, waist, boots, gloves }) {
-  const g = gloves; // красные перчатки
-  return `
-  <svg viewBox="0 0 16 22" xmlns="http://www.w3.org/2000/svg">
-    <!-- голова -->
-    <rect x="6" y="0" width="5" height="4" fill="${skin}"/>
-    ${hair ? `<rect x="6" y="0" width="5" height="1" fill="${hair}"/><rect x="5" y="1" width="1" height="2" fill="${hair}"/>` : ''}
-    <!-- шея и торс -->
-    <rect x="7" y="4" width="2" height="1" fill="${dark}"/>
-    <rect x="5" y="5" width="7" height="6" fill="${skin}"/>
-    <rect x="6" y="8" width="5" height="1" fill="${dark}" opacity=".45"/>
-    <!-- левая рука + перчатка у лица -->
-    <rect x="3" y="6" width="2" height="4" fill="${skin}"/>
-    <rect x="2" y="3" width="3" height="4" fill="${g}"/>
-    <!-- правая рука + перчатка -->
-    <rect x="12" y="6" width="2" height="4" fill="${skin}"/>
-    <rect x="12" y="3" width="3" height="4" fill="${g}"/>
-    <!-- трусы -->
-    <rect x="5" y="11" width="7" height="4" fill="${trunks}"/>
-    <rect x="5" y="11" width="7" height="1" fill="${waist}"/>
-    <!-- ноги -->
-    <rect x="5" y="15" width="3" height="4" fill="${skin}"/>
-    <rect x="9" y="15" width="3" height="4" fill="${skin}"/>
-    <!-- ботинки -->
-    <rect x="5" y="19" width="3" height="2" fill="${boots}"/>
-    <rect x="9" y="19" width="3" height="2" fill="${boots}"/>
-  </svg>`;
-}
-
-const TYSON = { skin:'#8d5524', dark:'#6b3f1a', hair:null,   trunks:'#15151d', waist:'#f2f2f2', boots:'#15151d', gloves:'#c0392b' };
-const ALI   = { skin:'#a9704a', dark:'#7d4d2e', hair:'#101010', trunks:'#f2f2f2', waist:'#c0392b', boots:'#f2f2f2', gloves:'#c0392b' };
-const ROOKIE= { skin:'#d98d6b', dark:'#b06f4d', hair:'#5a3b1e', trunks:'#2e6fb7', waist:'#f2f2f2', boots:'#f2f2f2', gloves:'#c0392b' };
-
-/* Кто выглядывает из-за какой кнопки и с какой стороны */
-const PEEKERS = [
-  { wrap: 'wrap-continue', side: 'left',  cls: '',              boxer: TYSON   },
-  { wrap: 'wrap-new',      side: 'right', cls: '',              boxer: ALI     },
-  { wrap: 'wrap-settings', side: 'left',  cls: 'center-delay',  boxer: ROOKIE  }
-];
-
-PEEKERS.forEach(p => {
-  const el = document.createElement('div');
-  el.className = `peek ${p.side} ${p.cls}`;
-  el.innerHTML = boxerSVG(p.boxer);
-  document.getElementById(p.wrap).prepend(el); // перед кнопкой, чтобы кнопка была поверх
-});
-
-/* ====================== Экраны и сохранения ====================== */
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-function loadSave() { return loadJSON(SAVE_KEY, null); }
-function hasSave()  { return loadSave() !== null; }
-
-function createNewGame(name) {
-  const save = { name, stats: { power: 15, speed: 15, stamina: 15, tech: 15 }, record: { wins: 0, losses: 0 }, money: 500, created: Date.now() };
-  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-  return save;
-}
-
-function renderCareer(s) {
-  document.getElementById('fighter-name').textContent = s.name;
-  for (const [k, v, b] of [['power','v-power','b-power'], ['speed','v-speed','b-speed'], ['stamina','v-stamina','b-stamina'], ['tech','v-tech','b-tech']]) {
-    document.getElementById(v).textContent = s.stats[k];
-    document.getElementById(b).style.width = Math.min(s.stats[k], 100) + '%';
-  }
-  document.getElementById('v-record').textContent = `${s.record.wins} — ${s.record.losses}`;
-}
-
-const btnContinue = document.getElementById('btn-continue');
-btnContinue.disabled = !hasSave();
-btnContinue.addEventListener('click', () => { showScreen('career-screen'); renderCareer(loadSave()); });
-
-document.getElementById('btn-new').addEventListener('click', () => {
-  document.getElementById('name-input').value = '';
-  showScreen('create-screen');
-});
-
-document.getElementById('btn-create').addEventListener('click', () => {
-  const name = document.getElementById('name-input').value.trim() || 'Безымянный боец';
-  const save = createNewGame(name);
-  btnContinue.disabled = false;
-  showScreen('career-screen');
-  renderCareer(save);
-});
-document.getElementById('btn-back-menu').addEventListener('click', () => showScreen('menu-screen'));
-document.getElementById('btn-save-exit').addEventListener('click', () => showScreen('menu-screen'));
-
-/* ====================== Настройки ====================== */
-const modal = document.getElementById('settings-modal');
-document.getElementById('btn-settings').addEventListener('click', () => modal.classList.add('open'));
-modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && modal.classList.contains('open') && !listeningAction) modal.classList.remove('open');
-});
-
-document.querySelectorAll('.tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-  });
-});
-
-/* Переназначение клавиш */
-const bindList = document.getElementById('bind-list');
-let listeningAction = null;
-function renderBinds() {
-  bindList.innerHTML = '';
-  for (const [action, code] of Object.entries(binds)) {
-    const row = document.createElement('div');
-    row.className = 'bind-row';
-    row.innerHTML = `<span class="action-name">${action}</span>`;
-    const btn = document.createElement('button');
-    btn.className = 'bind-btn';
-    btn.textContent = listeningAction === action ? 'Нажми клавишу…' : keyToLabel(code);
-    btn.addEventListener('click', () => { listeningAction = action; renderBinds(); });
-    row.appendChild(btn);
-    bindList.appendChild(row);
-  }
-}
-renderBinds();
-
-document.addEventListener('keydown', e => {
-  if (!listeningAction) return;
-  e.preventDefault();
-  if (e.code !== 'Escape') { binds[listeningAction] = e.code; localStorage.setItem(BIND_KEY, JSON.stringify(binds)); }
-  listeningAction = null;
-  renderBinds();
-});
-document.getElementById('btn-reset-binds').addEventListener('click', () => {
-  binds = { ...DEFAULT_BINDS };
-  localStorage.setItem(BIND_KEY, JSON.stringify(binds));
-  renderBinds();
-});
-
-/* Звук */
-function sync() {
-  document.getElementById('sound-toggle').classList.toggle('on', settings.soundOn);
-  document.getElementById('music-toggle').classList.toggle('on', settings.musicOn);
-  document.getElementById('sound-volume').value = settings.volume;
-}
-sync();
-function save() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
-document.getElementById('sound-toggle').addEventListener('click', () => { settings.soundOn = !settings.soundOn; sync(); save(); });
-document.getElementById('music-toggle').addEventListener('click', () => { settings.musicOn = !settings.musicOn; sync(); save(); });
-document.getElementById('sound-volume').addEventListener('input', () => { settings.volume = +document.getElementById('sound-volume').value; save(); });
-</script>
-</body>
-</html>
+    <!-- ============ ИГРА ============ -->
+    <screen id="scr-game">
+      <div class="panel" style="margin-bottom:16px">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+          <div>
+            <div style="font-size:22px; font-weight:700" id="g-name">Имя</div>
+            <div class="muted" id="g-rank">Новичок • 0–0–0</div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat" style="display:inline-block; margin-left:16px"><div class="label">Этаж клуба</div><div class="value" id="g-gym">1</div></div>
+            <div class="stat" style="display:inline-block; margin-left:
